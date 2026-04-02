@@ -6,7 +6,7 @@ import {
   Image, Lock, ArrowUp, ArrowDown, Copy, Trash2, Plus,
   LayoutTemplate, Type, Columns, ImageIcon, CreditCard,
   ListOrdered, Minus, AlertTriangle, GripVertical, Bold, Italic, Link, RemoveFormatting, Upload, FolderOpen,
-  BarChart3, FileText, ChevronRight, ArrowRight, Check, X as XIcon
+  BarChart3, FileText, ChevronRight, ArrowRight, Check, X as XIcon, Sparkles
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
@@ -582,7 +582,7 @@ function SortableSection({ section, index, total, aiOn, onMove, onDuplicate, onD
 
 
 export default function Editor() {
-  const { project, sections, setSections, reviewOpen, setReviewOpen } = useProject();
+  const { project, setProject, sections, setSections, reviewOpen, setReviewOpen } = useProject();
   const navigate = useNavigate();
 
   const sensors = useSensors(
@@ -659,7 +659,7 @@ export default function Editor() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <TopNav />
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden pb-[52px]">
         <div className={`flex-1 flex justify-center py-8 overflow-y-auto transition-opacity ${reviewOpen ? 'opacity-60' : ''}`}>
           {isSidebarLayout ? (
             <div className="w-full max-w-[1200px] bg-card border border-border flex rounded overflow-hidden">
@@ -729,6 +729,34 @@ export default function Editor() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Fixed bottom bar */}
+      <div className="fixed bottom-0 left-0 right-0 h-[52px] bg-card border-t border-border flex items-center justify-between px-6 z-30">
+        <div className="flex items-center gap-2">
+          <Sparkles size={16} strokeWidth={1.75} className="text-muted-foreground" />
+          <span className="text-[13px] font-medium text-muted-foreground">AI Assist</span>
+          <button
+            className={`w-8 h-[18px] rounded-full relative transition-colors ${project.aiAssist ? 'bg-primary' : 'bg-border'}`}
+            onClick={() => setProject(p => ({ ...p, aiAssist: !p.aiAssist }))}
+          >
+            <span className={`absolute top-[2px] w-[14px] h-[14px] rounded-full bg-card transition-transform ${project.aiAssist ? 'left-[16px]' : 'left-[2px]'}`} />
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            className="h-9 px-4 text-[13px] font-medium text-foreground border border-border rounded bg-transparent hover:bg-secondary"
+            onClick={() => setReviewOpen(o => !o)}
+          >
+            Review
+          </button>
+          <button
+            className="h-9 px-4 text-[13px] font-medium text-primary-foreground bg-primary rounded hover:opacity-90"
+            onClick={() => navigate('/export')}
+          >
+            Submit
+          </button>
+        </div>
       </div>
     </div>
   );
