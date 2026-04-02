@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useProject } from '@/context/ProjectContext';
+import { useProject, getSectionsForLayout } from '@/context/ProjectContext';
 import TopNav from '@/components/TopNav';
 
 const layouts = [
@@ -30,7 +30,7 @@ function LayoutThumbnail({ blocks }: { blocks: number[][] }) {
 }
 
 export default function LayoutSelection() {
-  const { project, setProject } = useProject();
+  const { project, setProject, setSections } = useProject();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string | null>(project.layout);
 
@@ -85,6 +85,7 @@ export default function LayoutSelection() {
           disabled={!selected}
           onClick={() => {
             setProject(p => ({ ...p, layout: selected }));
+            setSections(getSectionsForLayout(selected!));
             navigate('/editor');
           }}
         >

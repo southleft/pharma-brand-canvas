@@ -258,16 +258,70 @@ function FooterSection() {
   );
 }
 
-function TextBlockSection() {
+function TextBlockSection({ section }: { section: Section }) {
   return (
     <div>
-      <EditableText value="Add your content here. This text block supports rich text editing." className="text-sm text-foreground leading-relaxed" />
+      {section.headline && (
+        <EditableText value={section.headline} className="text-lg font-semibold text-foreground mb-2" />
+      )}
+      <EditableText value={section.content || 'Add your content here. This text block supports rich text editing.'} className="text-sm text-foreground leading-relaxed" />
+    </div>
+  );
+}
+
+function ImageTextSection({ section }: { section: Section }) {
+  const [showUpload, setShowUpload] = useState(false);
+  const imgLeft = section.imagePosition !== 'right';
+  const imageBlock = (
+    <div
+      className="w-full h-[220px] bg-secondary flex items-center justify-center rounded relative cursor-pointer"
+      onMouseEnter={() => setShowUpload(true)}
+      onMouseLeave={() => setShowUpload(false)}
+    >
+      {showUpload ? (
+        <div className="absolute inset-0 bg-card/90 flex flex-col items-center justify-center gap-2 rounded">
+          <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
+            <Upload size={14} strokeWidth={1.75} /> Upload image
+          </button>
+        </div>
+      ) : (
+        <Image size={28} strokeWidth={1.75} className="text-placeholder" />
+      )}
+    </div>
+  );
+  const textBlock = (
+    <div className="flex flex-col justify-center">
+      <EditableText value={section.headline || 'Section headline'} className="text-lg font-semibold text-foreground" />
+      <EditableText value={section.content || 'Describe this feature or section.'} className="text-sm text-muted-foreground mt-2 leading-relaxed" />
+    </div>
+  );
+  return (
+    <div className="grid grid-cols-2 gap-8 items-center">
+      {imgLeft ? <>{imageBlock}{textBlock}</> : <>{textBlock}{imageBlock}</>}
     </div>
   );
 }
 
 function DividerSection() {
   return <div className="border-t border-border my-2" />;
+}
+
+function SidebarNav() {
+  const navItems = ['Overview', 'Dosing', 'Clinical Data', 'Safety', 'Resources'];
+  return (
+    <nav className="space-y-0.5">
+      {navItems.map((item, i) => (
+        <div
+          key={item}
+          className={`text-[13px] px-3 py-2 rounded cursor-pointer ${
+            i === 0 ? 'bg-primary/5 text-primary font-medium' : 'text-muted-foreground hover:bg-secondary'
+          }`}
+        >
+          {item}
+        </div>
+      ))}
+    </nav>
+  );
 }
 
 function renderSection(section: Section, aiOn: boolean) {
@@ -278,9 +332,10 @@ function renderSection(section: Section, aiOn: boolean) {
     case 'cta_banner': return <CtaBannerSection section={section} aiOn={aiOn} />;
     case 'legal_isi': return <LegalIsiSection section={section} />;
     case 'footer': return <FooterSection />;
-    case 'text_block': return <TextBlockSection />;
+    case 'text_block': return <TextBlockSection section={section} />;
+    case 'image_text': return <ImageTextSection section={section} />;
     case 'divider': return <DividerSection />;
-    default: return <TextBlockSection />;
+    default: return <TextBlockSection section={section} />;
   }
 }
 
@@ -295,7 +350,8 @@ function createSection(type: string): Section {
     ]};
     case 'cta_banner': return { id, type, headline: 'Ready to get started?', ctaText: 'Get Started' };
     case 'legal_isi': return { id, type, content: 'Important Safety Information: [Brand name] is a prescription medicine...' };
-    case 'text_block': return { id, type };
+    case 'text_block': return { id, type, headline: 'Section heading', content: 'Add your content here.' };
+    case 'image_text': return { id, type, headline: 'Feature headline', content: 'Describe this feature or section.', imagePosition: 'left' as const };
     case 'divider': return { id, type };
     default: return { id, type };
   }
@@ -329,34 +385,54 @@ export default function Editor() {
     setSections(copy);
   };
 
+  const isSidebarLayout = project.layout === 'sidebar_nav';
+
+  const sectionList = (
+    <>
+      {sections.map((section, i) => (
+        <div key={section.id}>
+          <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
+            {!section.locked && (
+              <>
+                <div className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder">
+                  <GripVertical size={14} strokeWidth={1.75} />
+                </div>
+                <SectionToolbar
+                  onMove={dir => moveSection(i, dir)}
+                  onDuplicate={() => duplicateSection(i)}
+                  onDelete={() => deleteSection(i)}
+                />
+              </>
+            )}
+            {renderSection(section, project.aiAssist)}
+          </div>
+          {i < sections.length - 1 && (
+            <SectionInserter onInsert={type => insertSection(i, type)} />
+          )}
+        </div>
+      ))}
+    </>
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <TopNav />
       <div className="flex-1 flex justify-center py-8">
-        <div className="w-full max-w-[880px] bg-card border-x border-border px-10 py-8">
-          {sections.map((section, i) => (
-            <div key={section.id}>
-              <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
-                {!section.locked && (
-                  <>
-                    <div className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder">
-                      <GripVertical size={14} strokeWidth={1.75} />
-                    </div>
-                    <SectionToolbar
-                      onMove={dir => moveSection(i, dir)}
-                      onDuplicate={() => duplicateSection(i)}
-                      onDelete={() => deleteSection(i)}
-                    />
-                  </>
-                )}
-                {renderSection(section, project.aiAssist)}
-              </div>
-              {i < sections.length - 1 && (
-                <SectionInserter onInsert={type => insertSection(i, type)} />
-              )}
+        {isSidebarLayout ? (
+          <div className="w-full max-w-[1060px] bg-card border border-border flex">
+            <div className="w-[200px] shrink-0 border-r border-border p-4 bg-secondary/30">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-placeholder mb-3">Navigation</div>
+              <SidebarNav />
             </div>
-          ))}
-        </div>
+            <div className="flex-1 px-10 py-8">
+              {sectionList}
+            </div>
+          </div>
+        ) : (
+          <div className="w-full max-w-[880px] bg-card border-x border-border px-10 py-8">
+            {sectionList}
+          </div>
+        )}
       </div>
     </div>
   );
