@@ -20,6 +20,10 @@ export interface Section {
   content?: string;
   locked?: boolean;
   imagePosition?: 'left' | 'right';
+  brandColor?: string;
+  brandColorEnd?: string;
+  categories?: { title: string; links: string[] }[];
+  references?: string[];
 }
 
 const defaultSections: Section[] = [
