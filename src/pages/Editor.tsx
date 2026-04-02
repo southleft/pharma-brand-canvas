@@ -1,0 +1,352 @@
+import { useState, useRef } from 'react';
+import { useProject, Section } from '@/context/ProjectContext';
+import TopNav from '@/components/TopNav';
+import {
+  Image, Lock, ArrowUp, ArrowDown, Copy, Trash2, Plus,
+  LayoutTemplate, Type, Columns, ImageIcon, CreditCard,
+  ListOrdered, Minus, AlertTriangle, GripVertical, Bold, Italic, Link, RemoveFormatting, Upload, FolderOpen
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+const aiSuggestions: Record<string, string> = {
+  hero_headline: 'Discover a new standard of care in moderate-to-severe plaque psoriasis.',
+  hero_sub: 'Cosentyx provides sustained relief with a proven safety profile trusted by dermatologists worldwide.',
+  cta_headline: 'Take the next step in patient care.',
+  feature_0: 'Sustained Clearance',
+  feature_1: 'Proven Safety Profile',
+  feature_2: 'Patient Support Program',
+};
+
+const componentOptions = [
+  { type: 'hero', icon: LayoutTemplate, label: 'Hero', desc: 'Full-width hero with image and CTA' },
+  { type: 'feature_grid', icon: Columns, label: 'Feature Grid', desc: 'Multi-column feature cards' },
+  { type: 'cta_banner', icon: CreditCard, label: 'CTA Banner', desc: 'Highlighted call-to-action band' },
+  { type: 'text_block', icon: Type, label: 'Text Block', desc: 'Rich text content section' },
+  { type: 'image_text', icon: ImageIcon, label: 'Image + Text', desc: 'Side-by-side image and copy' },
+  { type: 'legal_isi', icon: AlertTriangle, label: 'Legal / ISI', desc: 'Required safety information' },
+  { type: 'divider', icon: Minus, label: 'Divider', desc: 'Visual separator between sections' },
+];
+
+function FloatingToolbar() {
+  return (
+    <div className="absolute -top-10 left-1/2 -translate-x-1/2 flex items-center bg-card border border-border rounded shadow-sm z-20">
+      {[Bold, Italic, Link, RemoveFormatting].map((Icon, i) => (
+        <button key={i} className="w-7 h-9 flex items-center justify-center text-muted-foreground hover:text-foreground">
+          <Icon size={14} strokeWidth={1.75} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SectionToolbar({ onMove, onDuplicate, onDelete }: { onMove: (dir: -1|1) => void; onDuplicate: () => void; onDelete: () => void }) {
+  return (
+    <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-card border border-border rounded shadow-sm opacity-0 group-hover:opacity-100 z-10">
+      {[
+        { icon: ArrowUp, action: () => onMove(-1) },
+        { icon: ArrowDown, action: () => onMove(1) },
+        { icon: Copy, action: onDuplicate },
+        { icon: Trash2, action: onDelete },
+      ].map(({ icon: Icon, action }, i) => (
+        <button key={i} className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:text-foreground" onClick={action}>
+          <Icon size={14} strokeWidth={1.75} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SectionInserter({ onInsert }: { onInsert: (type: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative flex items-center justify-center py-3">
+      <div className="w-full border-t border-dashed border-border" />
+      <button
+        className="absolute w-6 h-6 rounded-full bg-card border border-border-subtle flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground z-10"
+        onClick={() => setOpen(!open)}
+      >
+        <Plus size={14} strokeWidth={1.75} />
+      </button>
+      {open && (
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[400px] bg-card border border-border rounded shadow-lg z-30 p-3">
+          <div className="text-[13px] font-medium text-foreground mb-2">Add section</div>
+          <div className="grid grid-cols-2 gap-2">
+            {componentOptions.map(opt => (
+              <button
+                key={opt.type}
+                className="flex items-start gap-2 p-2 rounded hover:bg-secondary text-left"
+                onClick={() => { onInsert(opt.type); setOpen(false); }}
+              >
+                <opt.icon size={16} strokeWidth={1.75} className="text-muted-foreground mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-[13px] font-medium text-foreground">{opt.label}</div>
+                  <div className="text-xs text-placeholder">{opt.desc}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EditableText({ value, className, tag, aiHint, aiOn }: { value: string; className?: string; tag?: string; aiHint?: string; aiOn?: boolean }) {
+  const [focused, setFocused] = useState(false);
+  const [text, setText] = useState(value);
+  const ref = useRef<HTMLDivElement>(null);
+  const isPlaceholder = text === value;
+
+  return (
+    <div className="relative">
+      {focused && <FloatingToolbar />}
+      <div
+        ref={ref}
+        contentEditable
+        suppressContentEditableWarning
+        className={className}
+        onFocus={() => setFocused(true)}
+        onBlur={e => { setFocused(false); setText(e.currentTarget.textContent || ''); }}
+      >
+        {text}
+      </div>
+      {aiOn && aiHint && isPlaceholder && (
+        <div
+          className="text-placeholder italic text-sm mt-1 cursor-pointer hover:text-muted-foreground"
+          onClick={() => { if (ref.current) { ref.current.textContent = aiHint; setText(aiHint); } }}
+        >
+          {aiHint}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HeaderSection() {
+  return (
+    <div className="relative bg-secondary/50 p-4 rounded">
+      <div className="absolute top-2 right-2 flex items-center gap-1 text-placeholder">
+        <Lock size={12} strokeWidth={1.75} />
+        <span className="text-xs">Managed globally</span>
+      </div>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-5 bg-border rounded" />
+          <span className="text-[13px] text-placeholder">Brand Logo</span>
+        </div>
+        <div className="flex items-center gap-4">
+          {['Home', 'About', 'Resources', 'Contact'].map(l => (
+            <span key={l} className="text-[13px] text-muted-foreground">{l}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HeroSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
+  const [showUpload, setShowUpload] = useState(false);
+  return (
+    <div>
+      <div
+        className="w-full h-[320px] bg-secondary flex items-center justify-center rounded relative cursor-pointer"
+        onMouseEnter={() => setShowUpload(true)}
+        onMouseLeave={() => setShowUpload(false)}
+        onClick={() => setShowUpload(!showUpload)}
+      >
+        {showUpload ? (
+          <div className="absolute inset-0 bg-card/90 flex flex-col items-center justify-center gap-2 rounded">
+            <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
+              <Upload size={14} strokeWidth={1.75} /> Upload image
+            </button>
+            <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
+              <FolderOpen size={14} strokeWidth={1.75} /> Choose from library
+            </button>
+          </div>
+        ) : (
+          <Image size={32} strokeWidth={1.75} className="text-placeholder" />
+        )}
+      </div>
+      <div className="mt-6">
+        <EditableText value={section.headline || ''} className="text-[28px] font-semibold text-foreground" aiHint={aiSuggestions.hero_headline} aiOn={aiOn} />
+        <EditableText value={section.subheadline || ''} className="text-base text-muted-foreground mt-2" aiHint={aiSuggestions.hero_sub} aiOn={aiOn} />
+        <div className="mt-4">
+          <span contentEditable suppressContentEditableWarning className="inline-block h-9 px-4 text-sm font-medium text-primary-foreground bg-primary rounded leading-9">
+            {section.ctaText}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FeatureGridSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
+  return (
+    <div>
+      <span className="section-label">Features</span>
+      <div className="grid grid-cols-3 gap-4 mt-3">
+        {(section.items || []).map((item, i) => (
+          <div key={i}>
+            <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-3">
+              <LayoutTemplate size={16} strokeWidth={1.75} className="text-muted-foreground" />
+            </div>
+            <EditableText value={item.title} className="text-[15px] font-semibold text-foreground" aiHint={aiSuggestions[`feature_${i}`]} aiOn={aiOn} />
+            <EditableText value={item.body} className="text-sm text-muted-foreground mt-1" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CtaBannerSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
+  return (
+    <div className="bg-[#f7f6f3] py-10 -mx-10 px-10 text-center">
+      <EditableText value={section.headline || ''} className="text-xl font-semibold text-foreground" aiHint={aiSuggestions.cta_headline} aiOn={aiOn} />
+      <div className="mt-4">
+        <span contentEditable suppressContentEditableWarning className="inline-block h-9 px-4 text-sm font-medium text-primary-foreground bg-primary rounded leading-9">
+          {section.ctaText}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function LegalIsiSection({ section }: { section: Section }) {
+  return (
+    <div className="border-l-[3px] border-warning pl-4">
+      <span className="text-xs font-medium uppercase tracking-wider text-warning">Required — Important Safety Information</span>
+      <div
+        contentEditable
+        suppressContentEditableWarning
+        className="text-[13px] leading-relaxed text-muted-foreground mt-2 whitespace-pre-line"
+        onInput={() => toast('Edits to required safety content will be flagged for compliance review.', { duration: 3000 })}
+      >
+        {section.content}
+      </div>
+    </div>
+  );
+}
+
+function FooterSection() {
+  return (
+    <div className="relative bg-secondary/50 p-4 rounded">
+      <div className="absolute top-2 right-2 flex items-center gap-1 text-placeholder">
+        <Lock size={12} strokeWidth={1.75} />
+        <span className="text-xs">Managed globally</span>
+      </div>
+      <div className="flex items-center justify-between text-[13px] text-muted-foreground">
+        <span>© 2026 Novartis. All rights reserved.</span>
+        <div className="flex gap-4">
+          {['Privacy', 'Terms', 'Accessibility'].map(l => (
+            <span key={l} className="hover:underline cursor-pointer">{l}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TextBlockSection() {
+  return (
+    <div>
+      <EditableText value="Add your content here. This text block supports rich text editing." className="text-sm text-foreground leading-relaxed" />
+    </div>
+  );
+}
+
+function DividerSection() {
+  return <div className="border-t border-border my-2" />;
+}
+
+function renderSection(section: Section, aiOn: boolean) {
+  switch (section.type) {
+    case 'header': return <HeaderSection />;
+    case 'hero': return <HeroSection section={section} aiOn={aiOn} />;
+    case 'feature_grid': return <FeatureGridSection section={section} aiOn={aiOn} />;
+    case 'cta_banner': return <CtaBannerSection section={section} aiOn={aiOn} />;
+    case 'legal_isi': return <LegalIsiSection section={section} />;
+    case 'footer': return <FooterSection />;
+    case 'text_block': return <TextBlockSection />;
+    case 'divider': return <DividerSection />;
+    default: return <TextBlockSection />;
+  }
+}
+
+function createSection(type: string): Section {
+  const id = `${type}_${Date.now()}`;
+  switch (type) {
+    case 'hero': return { id, type, headline: 'Headline goes here', subheadline: 'Supporting copy for the hero section.', ctaText: 'Learn More' };
+    case 'feature_grid': return { id, type, items: [
+      { icon: null, title: 'Feature title', body: 'Brief description of this feature.' },
+      { icon: null, title: 'Feature title', body: 'Brief description of this feature.' },
+      { icon: null, title: 'Feature title', body: 'Brief description of this feature.' },
+    ]};
+    case 'cta_banner': return { id, type, headline: 'Ready to get started?', ctaText: 'Get Started' };
+    case 'legal_isi': return { id, type, content: 'Important Safety Information: [Brand name] is a prescription medicine...' };
+    case 'text_block': return { id, type };
+    case 'divider': return { id, type };
+    default: return { id, type };
+  }
+}
+
+export default function Editor() {
+  const { project, sections, setSections } = useProject();
+
+  const moveSection = (index: number, dir: -1 | 1) => {
+    const newIdx = index + dir;
+    if (newIdx < 0 || newIdx >= sections.length) return;
+    const copy = [...sections];
+    [copy[index], copy[newIdx]] = [copy[newIdx], copy[index]];
+    setSections(copy);
+  };
+
+  const duplicateSection = (index: number) => {
+    const copy = [...sections];
+    const dup = { ...copy[index], id: `${copy[index].type}_${Date.now()}` };
+    copy.splice(index + 1, 0, dup);
+    setSections(copy);
+  };
+
+  const deleteSection = (index: number) => {
+    setSections(s => s.filter((_, i) => i !== index));
+  };
+
+  const insertSection = (afterIndex: number, type: string) => {
+    const copy = [...sections];
+    copy.splice(afterIndex + 1, 0, createSection(type));
+    setSections(copy);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <TopNav />
+      <div className="flex-1 flex justify-center py-8">
+        <div className="w-full max-w-[880px] bg-card border-x border-border px-10 py-8">
+          {sections.map((section, i) => (
+            <div key={section.id}>
+              <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
+                {!section.locked && (
+                  <>
+                    <div className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder">
+                      <GripVertical size={14} strokeWidth={1.75} />
+                    </div>
+                    <SectionToolbar
+                      onMove={dir => moveSection(i, dir)}
+                      onDuplicate={() => duplicateSection(i)}
+                      onDelete={() => deleteSection(i)}
+                    />
+                  </>
+                )}
+                {renderSection(section, project.aiAssist)}
+              </div>
+              {i < sections.length - 1 && (
+                <SectionInserter onInsert={type => insertSection(i, type)} />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
