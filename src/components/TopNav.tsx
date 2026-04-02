@@ -64,7 +64,7 @@ export default function TopNav() {
             )}
             <button
               className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary"
-              onClick={() => setProject(p => { setReviewOpen(o => !o); return p; })}
+              onClick={() => setReviewOpen(o => !o)}
             >
               Review
             </button>
