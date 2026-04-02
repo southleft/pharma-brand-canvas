@@ -582,7 +582,7 @@ function SortableSection({ section, index, total, aiOn, onMove, onDuplicate, onD
 
 
 export default function Editor() {
-  const { project, sections, setSections, reviewOpen, setReviewOpen } = useProject();
+  const { project, setProject, sections, setSections, reviewOpen, setReviewOpen } = useProject();
   const navigate = useNavigate();
 
   const sensors = useSensors(
