@@ -730,6 +730,34 @@ export default function Editor() {
           </div>
         )}
       </div>
+
+      {/* Fixed bottom bar */}
+      <div className="fixed bottom-0 left-0 right-0 h-[52px] bg-card border-t border-border flex items-center justify-between px-6 z-30">
+        <div className="flex items-center gap-2">
+          <Sparkles size={16} strokeWidth={1.75} className="text-muted-foreground" />
+          <span className="text-[13px] font-medium text-muted-foreground">AI Assist</span>
+          <button
+            className={`w-8 h-[18px] rounded-full relative transition-colors ${project.aiAssist ? 'bg-primary' : 'bg-border'}`}
+            onClick={() => setProject(p => ({ ...p, aiAssist: !p.aiAssist }))}
+          >
+            <span className={`absolute top-[2px] w-[14px] h-[14px] rounded-full bg-card transition-transform ${project.aiAssist ? 'left-[16px]' : 'left-[2px]'}`} />
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            className="h-9 px-4 text-[13px] font-medium text-foreground border border-border rounded bg-transparent hover:bg-secondary"
+            onClick={() => setReviewOpen(o => !o)}
+          >
+            Review
+          </button>
+          <button
+            className="h-9 px-4 text-[13px] font-medium text-primary-foreground bg-primary rounded hover:opacity-90"
+            onClick={() => navigate('/export')}
+          >
+            Submit
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
