@@ -240,18 +240,19 @@ function LegalIsiSection({ section }: { section: Section }) {
 
 function FooterSection() {
   return (
-    <div className="relative bg-secondary/50 p-4 rounded">
-      <div className="absolute top-2 right-2 flex items-center gap-1 text-placeholder">
-        <Lock size={12} strokeWidth={1.75} />
-        <span className="text-xs">Managed globally</span>
-      </div>
-      <div className="flex items-center justify-between text-[13px] text-muted-foreground">
-        <span>© 2026 Novartis. All rights reserved.</span>
-        <div className="flex gap-4">
-          {['Privacy', 'Terms', 'Accessibility'].map(l => (
-            <span key={l} className="hover:underline cursor-pointer">{l}</span>
-          ))}
+    <div className="relative opacity-60 pointer-events-none">
+      <div className="bg-secondary/40 border border-dashed border-border p-4 rounded">
+        <div className="flex items-center justify-between text-[13px] text-placeholder">
+          <span>© 2026 Novartis. All rights reserved.</span>
+          <div className="flex gap-4">
+            {['Privacy', 'Terms', 'Accessibility'].map(l => (
+              <span key={l}>{l}</span>
+            ))}
+          </div>
         </div>
+      </div>
+      <div className="absolute -top-2.5 right-3 z-10">
+        <ManagedTag />
       </div>
     </div>
   );

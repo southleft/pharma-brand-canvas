@@ -94,7 +94,21 @@ export default function ProjectSetup() {
         <span className="section-label">Recent projects</span>
         <div className="mt-3">
           {recentProjects.map((p, i) => (
-            <div key={i} className="flex items-center py-2.5 border-b border-border cursor-pointer hover:bg-secondary/50">
+            <div
+              key={i}
+              className="flex items-center py-2.5 border-b border-border cursor-pointer hover:bg-secondary/50"
+              onClick={() => {
+                setProject(prev => ({
+                  ...prev,
+                  name: p.name,
+                  pageType: p.pageType,
+                  brand: p.brand,
+                  brief: '',
+                  layout: 'standard_marketing',
+                }));
+                navigate('/select-layout');
+              }}
+            >
               <span className="text-sm font-medium text-foreground">{p.name}</span>
               <span className="text-sm text-muted-foreground mx-2">·</span>
               <span className="text-sm text-muted-foreground">{p.type}</span>

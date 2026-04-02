@@ -55,7 +55,7 @@ export default function LayoutSelection() {
           <h1 className="text-[22px] font-semibold text-foreground">Choose a layout</h1>
           <p className="text-sm text-muted-foreground mt-1 mb-8">Select a page recipe. You can rearrange and add sections after.</p>
 
-          <div className="grid grid-cols-2 gap-4 max-w-[600px]">
+          <div className="grid grid-cols-4 gap-4 max-w-[1100px]">
             {layouts.map(l => (
               <div
                 key={l.id}
