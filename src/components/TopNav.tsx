@@ -4,7 +4,7 @@ import { useProject } from '@/context/ProjectContext';
 import { useState } from 'react';
 
 export default function TopNav() {
-  const { project, setProject } = useProject();
+  const { project, setProject, setReviewOpen } = useProject();
   const navigate = useNavigate();
   const location = useLocation();
   const isExport = location.pathname === '/export';
