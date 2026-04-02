@@ -258,16 +258,70 @@ function FooterSection() {
   );
 }
 
-function TextBlockSection() {
+function TextBlockSection({ section }: { section: Section }) {
   return (
     <div>
-      <EditableText value="Add your content here. This text block supports rich text editing." className="text-sm text-foreground leading-relaxed" />
+      {section.headline && (
+        <EditableText value={section.headline} className="text-lg font-semibold text-foreground mb-2" />
+      )}
+      <EditableText value={section.content || 'Add your content here. This text block supports rich text editing.'} className="text-sm text-foreground leading-relaxed" />
+    </div>
+  );
+}
+
+function ImageTextSection({ section }: { section: Section }) {
+  const [showUpload, setShowUpload] = useState(false);
+  const imgLeft = section.imagePosition !== 'right';
+  const imageBlock = (
+    <div
+      className="w-full h-[220px] bg-secondary flex items-center justify-center rounded relative cursor-pointer"
+      onMouseEnter={() => setShowUpload(true)}
+      onMouseLeave={() => setShowUpload(false)}
+    >
+      {showUpload ? (
+        <div className="absolute inset-0 bg-card/90 flex flex-col items-center justify-center gap-2 rounded">
+          <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
+            <Upload size={14} strokeWidth={1.75} /> Upload image
+          </button>
+        </div>
+      ) : (
+        <Image size={28} strokeWidth={1.75} className="text-placeholder" />
+      )}
+    </div>
+  );
+  const textBlock = (
+    <div className="flex flex-col justify-center">
+      <EditableText value={section.headline || 'Section headline'} className="text-lg font-semibold text-foreground" />
+      <EditableText value={section.content || 'Describe this feature or section.'} className="text-sm text-muted-foreground mt-2 leading-relaxed" />
+    </div>
+  );
+  return (
+    <div className="grid grid-cols-2 gap-8 items-center">
+      {imgLeft ? <>{imageBlock}{textBlock}</> : <>{textBlock}{imageBlock}</>}
     </div>
   );
 }
 
 function DividerSection() {
   return <div className="border-t border-border my-2" />;
+}
+
+function SidebarNav() {
+  const navItems = ['Overview', 'Dosing', 'Clinical Data', 'Safety', 'Resources'];
+  return (
+    <nav className="space-y-0.5">
+      {navItems.map((item, i) => (
+        <div
+          key={item}
+          className={`text-[13px] px-3 py-2 rounded cursor-pointer ${
+            i === 0 ? 'bg-primary/5 text-primary font-medium' : 'text-muted-foreground hover:bg-secondary'
+          }`}
+        >
+          {item}
+        </div>
+      ))}
+    </nav>
+  );
 }
 
 function renderSection(section: Section, aiOn: boolean) {
