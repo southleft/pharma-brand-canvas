@@ -227,9 +227,10 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     aiAssist: false,
   });
   const [sections, setSections] = useState<Section[]>(defaultSections);
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   return (
-    <ProjectContext.Provider value={{ project, setProject, sections, setSections }}>
+    <ProjectContext.Provider value={{ project, setProject, sections, setSections, reviewOpen, setReviewOpen }}>
       {children}
     </ProjectContext.Provider>
   );
