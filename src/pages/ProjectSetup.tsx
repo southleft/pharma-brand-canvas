@@ -87,7 +87,7 @@ export default function ProjectSetup() {
       <div className="w-full max-w-[520px] mt-10">
         <span className="section-label">Recent projects</span>
         <div className="mt-3">
-          {recentProjects.map((p, i) => (
+        {recentProjectTemplates.map((p, i) => (
             <div
               key={i}
               className="flex items-center py-2.5 border-b border-border cursor-pointer hover:bg-secondary/50"
@@ -98,9 +98,10 @@ export default function ProjectSetup() {
                   pageType: p.pageType,
                   brand: p.brand,
                   brief: '',
-                  layout: 'standard_marketing',
+                  layout: p.layout,
                 }));
-                navigate('/select-layout');
+                setSections(p.sections);
+                navigate('/editor');
               }}
             >
               <span className="text-sm font-medium text-foreground">{p.name}</span>
