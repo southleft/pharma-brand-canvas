@@ -6,7 +6,7 @@ import {
   Image, Lock, ArrowUp, ArrowDown, Copy, Trash2, Plus,
   LayoutTemplate, Type, Columns, ImageIcon, CreditCard,
   ListOrdered, Minus, AlertTriangle, GripVertical, Bold, Italic, Link, RemoveFormatting, Upload, FolderOpen,
-  BarChart3, FileText, ChevronRight, ArrowRight, Check, X as XIcon
+  BarChart3, FileText, ChevronRight, ArrowRight, Check, X as XIcon, Sparkles
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
