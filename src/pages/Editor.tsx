@@ -4,7 +4,8 @@ import TopNav from '@/components/TopNav';
 import {
   Image, Lock, ArrowUp, ArrowDown, Copy, Trash2, Plus,
   LayoutTemplate, Type, Columns, ImageIcon, CreditCard,
-  ListOrdered, Minus, AlertTriangle, GripVertical, Bold, Italic, Link, RemoveFormatting, Upload, FolderOpen
+  ListOrdered, Minus, AlertTriangle, GripVertical, Bold, Italic, Link, RemoveFormatting, Upload, FolderOpen,
+  BarChart3, FileText, ChevronRight, ArrowRight
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
@@ -26,6 +27,9 @@ const componentOptions = [
   { type: 'cta_banner', icon: CreditCard, label: 'CTA Banner', desc: 'Highlighted call-to-action band' },
   { type: 'text_block', icon: Type, label: 'Text Block', desc: 'Rich text content section' },
   { type: 'image_text', icon: ImageIcon, label: 'Image + Text', desc: 'Side-by-side image and copy' },
+  { type: 'stat_callout', icon: BarChart3, label: 'Stat Callout', desc: 'Key data points with emphasis' },
+  { type: 'category_grid', icon: ListOrdered, label: 'Category Grid', desc: 'Multi-column link categories' },
+  { type: 'references', icon: FileText, label: 'References', desc: 'Footnotes and citations' },
   { type: 'legal_isi', icon: AlertTriangle, label: 'Legal / ISI', desc: 'Required safety information' },
   { type: 'divider', icon: Minus, label: 'Divider', desc: 'Visual separator between sections' },
 ];
@@ -71,7 +75,7 @@ function SectionInserter({ onInsert }: { onInsert: (type: string) => void }) {
         <Plus size={14} strokeWidth={1.75} />
       </button>
       {open && (
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[400px] bg-card border border-border rounded shadow-lg z-30 p-3">
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[440px] bg-card border border-border rounded shadow-lg z-30 p-3">
           <div className="text-[13px] font-medium text-foreground mb-2">Add section</div>
           <div className="grid grid-cols-2 gap-2">
             {componentOptions.map(opt => (
@@ -94,7 +98,7 @@ function SectionInserter({ onInsert }: { onInsert: (type: string) => void }) {
   );
 }
 
-function EditableText({ value, className, tag, aiHint, aiOn }: { value: string; className?: string; tag?: string; aiHint?: string; aiOn?: boolean }) {
+function EditableText({ value, className, aiHint, aiOn }: { value: string; className?: string; tag?: string; aiHint?: string; aiOn?: boolean }) {
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState(value);
   const ref = useRef<HTMLDivElement>(null);
@@ -159,34 +163,58 @@ function HeaderSection() {
 
 function HeroSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
   const [showUpload, setShowUpload] = useState(false);
+
+  // Check if this hero has a brandColor hint
+  const bgStyle = section.brandColor
+    ? { background: `linear-gradient(135deg, ${section.brandColor} 0%, ${section.brandColorEnd || section.brandColor} 100%)` }
+    : undefined;
+
   return (
-    <div>
+    <div className="-mx-10 -mt-1">
       <div
-        className="w-full h-[320px] bg-secondary flex items-center justify-center rounded relative cursor-pointer"
+        className="relative w-full min-h-[360px] flex items-center"
+        style={bgStyle || { background: 'linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--muted)) 100%)' }}
         onMouseEnter={() => setShowUpload(true)}
         onMouseLeave={() => setShowUpload(false)}
-        onClick={() => setShowUpload(!showUpload)}
       >
-        {showUpload ? (
-          <div className="absolute inset-0 bg-card/90 flex flex-col items-center justify-center gap-2 rounded">
-            <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
-              <Upload size={14} strokeWidth={1.75} /> Upload image
+        {showUpload && (
+          <div className="absolute top-4 right-4 flex gap-2 z-10">
+            <button className="h-8 px-3 text-[12px] font-medium bg-card/90 border border-border rounded flex items-center gap-1.5 shadow-sm hover:bg-card">
+              <Upload size={12} strokeWidth={1.75} /> Upload
             </button>
-            <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
-              <FolderOpen size={14} strokeWidth={1.75} /> Choose from library
+            <button className="h-8 px-3 text-[12px] font-medium bg-card/90 border border-border rounded flex items-center gap-1.5 shadow-sm hover:bg-card">
+              <FolderOpen size={12} strokeWidth={1.75} /> Library
             </button>
           </div>
-        ) : (
-          <Image size={32} strokeWidth={1.75} className="text-placeholder" />
         )}
-      </div>
-      <div className="mt-6">
-        <EditableText value={section.headline || ''} className="text-[28px] font-semibold text-foreground" aiHint={aiSuggestions.hero_headline} aiOn={aiOn} />
-        <EditableText value={section.subheadline || ''} className="text-base text-muted-foreground mt-2" aiHint={aiSuggestions.hero_sub} aiOn={aiOn} />
-        <div className="mt-4">
-          <span contentEditable suppressContentEditableWarning className="inline-block h-9 px-4 text-sm font-medium text-primary-foreground bg-primary rounded leading-9">
-            {section.ctaText}
-          </span>
+        <div className="relative z-[1] px-10 py-12 max-w-[640px]">
+          <EditableText
+            value={section.headline || ''}
+            className={`text-[32px] font-semibold leading-tight ${section.brandColor ? 'text-white' : 'text-foreground'}`}
+            aiHint={aiSuggestions.hero_headline}
+            aiOn={aiOn}
+          />
+          <EditableText
+            value={section.subheadline || ''}
+            className={`text-[15px] mt-4 leading-relaxed ${section.brandColor ? 'text-white/80' : 'text-muted-foreground'}`}
+            aiHint={aiSuggestions.hero_sub}
+            aiOn={aiOn}
+          />
+          {section.ctaText && (
+            <div className="mt-6">
+              <span
+                contentEditable
+                suppressContentEditableWarning
+                className="inline-flex items-center gap-2 h-10 px-5 text-sm font-medium text-primary-foreground bg-primary rounded leading-10 shadow-sm"
+              >
+                {section.ctaText}
+              </span>
+            </div>
+          )}
+        </div>
+        {/* Decorative image placeholder area */}
+        <div className="absolute right-0 top-0 bottom-0 w-[45%] flex items-center justify-center opacity-20">
+          <Image size={64} strokeWidth={1} className={section.brandColor ? 'text-white' : 'text-muted-foreground'} />
         </div>
       </div>
     </div>
@@ -194,17 +222,25 @@ function HeroSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
 }
 
 function FeatureGridSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
+  const cols = (section.items || []).length;
+  const gridCols = cols <= 2 ? 'grid-cols-2' : cols === 4 ? 'grid-cols-4' : 'grid-cols-3';
   return (
     <div>
-      <span className="section-label">Features</span>
-      <div className="grid grid-cols-3 gap-4 mt-3">
+      {section.headline && (
+        <EditableText value={section.headline} className="text-lg font-semibold text-foreground mb-1" />
+      )}
+      {section.subheadline && (
+        <EditableText value={section.subheadline} className="text-sm text-muted-foreground mb-4" />
+      )}
+      {!section.headline && <span className="section-label">Features</span>}
+      <div className={`grid ${gridCols} gap-6 mt-3`}>
         {(section.items || []).map((item, i) => (
-          <div key={i}>
-            <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-3">
-              <LayoutTemplate size={16} strokeWidth={1.75} className="text-muted-foreground" />
+          <div key={i} className="border border-border rounded p-5 bg-card hover:shadow-sm transition-shadow">
+            <div className="w-10 h-10 rounded bg-primary/8 flex items-center justify-center mb-3">
+              <LayoutTemplate size={18} strokeWidth={1.75} className="text-primary" />
             </div>
-            <EditableText value={item.title} className="text-[15px] font-semibold text-foreground" aiHint={aiSuggestions[`feature_${i}`]} aiOn={aiOn} />
-            <EditableText value={item.body} className="text-sm text-muted-foreground mt-1" />
+            <EditableText value={item.title} className="text-[14px] font-semibold text-foreground" aiHint={aiSuggestions[`feature_${i}`]} aiOn={aiOn} />
+            <EditableText value={item.body} className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed" />
           </div>
         ))}
       </div>
@@ -213,11 +249,37 @@ function FeatureGridSection({ section, aiOn }: { section: Section; aiOn: boolean
 }
 
 function CtaBannerSection({ section, aiOn }: { section: Section; aiOn: boolean }) {
+  const bgStyle = section.brandColor
+    ? { background: section.brandColor }
+    : undefined;
+
   return (
-    <div className="bg-[#f7f6f3] py-10 -mx-10 px-10 text-center">
-      <EditableText value={section.headline || ''} className="text-xl font-semibold text-foreground" aiHint={aiSuggestions.cta_headline} aiOn={aiOn} />
-      <div className="mt-4">
-        <span contentEditable suppressContentEditableWarning className="inline-block h-9 px-4 text-sm font-medium text-primary-foreground bg-primary rounded leading-9">
+    <div
+      className="-mx-10 px-10 py-12 text-center"
+      style={bgStyle || { background: 'hsl(var(--secondary))' }}
+    >
+      <EditableText
+        value={section.headline || ''}
+        className={`text-xl font-semibold ${section.brandColor ? 'text-white' : 'text-foreground'}`}
+        aiHint={aiSuggestions.cta_headline}
+        aiOn={aiOn}
+      />
+      {section.subheadline && (
+        <EditableText
+          value={section.subheadline}
+          className={`text-sm mt-2 ${section.brandColor ? 'text-white/70' : 'text-muted-foreground'}`}
+        />
+      )}
+      <div className="mt-5">
+        <span
+          contentEditable
+          suppressContentEditableWarning
+          className={`inline-flex items-center gap-2 h-10 px-5 text-sm font-medium rounded leading-10 shadow-sm ${
+            section.brandColor
+              ? 'text-foreground bg-white'
+              : 'text-primary-foreground bg-primary'
+          }`}
+        >
           {section.ctaText}
         </span>
       </div>
@@ -227,15 +289,20 @@ function CtaBannerSection({ section, aiOn }: { section: Section; aiOn: boolean }
 
 function LegalIsiSection({ section }: { section: Section }) {
   return (
-    <div className="border-l-[3px] border-warning pl-4">
-      <span className="text-xs font-medium uppercase tracking-wider text-warning">Required — Important Safety Information</span>
-      <div
-        contentEditable
-        suppressContentEditableWarning
-        className="text-[13px] leading-relaxed text-muted-foreground mt-2 whitespace-pre-line"
-        onInput={() => toast('Edits to required safety content will be flagged for compliance review.', { duration: 3000 })}
-      >
-        {section.content}
+    <div className="border border-border rounded bg-secondary/30 p-6">
+      <div className="flex items-center gap-2 mb-3">
+        <AlertTriangle size={14} strokeWidth={2} className="text-warning" />
+        <span className="text-xs font-semibold uppercase tracking-wider text-warning">Important Safety Information</span>
+      </div>
+      <div className="border-t border-border pt-4">
+        <div
+          contentEditable
+          suppressContentEditableWarning
+          className="text-[12px] leading-[1.7] text-muted-foreground whitespace-pre-line columns-1 md:columns-2 gap-8"
+          onInput={() => toast('Edits to required safety content will be flagged for compliance review.', { duration: 3000 })}
+        >
+          {section.content}
+        </div>
       </div>
     </div>
   );
@@ -244,14 +311,26 @@ function LegalIsiSection({ section }: { section: Section }) {
 function FooterSection() {
   return (
     <div className="relative opacity-60 pointer-events-none">
-      <div className="bg-secondary/40 border border-dashed border-border p-4 rounded">
+      <div className="bg-secondary/40 border border-dashed border-border p-6 rounded">
         <div className="flex items-center justify-between text-[13px] text-placeholder">
-          <span>© 2026 Novartis. All rights reserved.</span>
+          <div className="flex items-center gap-3">
+            <div className="w-20 h-6 bg-border rounded" />
+            <span>© 2026 Novartis Pharmaceuticals Corp.</span>
+          </div>
           <div className="flex gap-4">
-            {['Privacy', 'Terms', 'Accessibility'].map(l => (
-              <span key={l}>{l}</span>
+            {['Privacy Policy', 'Terms of Use', 'Accessibility', 'Contact Us'].map(l => (
+              <span key={l} className="hover:underline">{l}</span>
             ))}
           </div>
+        </div>
+        <div className="flex items-center gap-4 mt-3 text-[11px] text-placeholder/70">
+          <span>Novartis Pharmaceuticals Corporation</span>
+          <span>·</span>
+          <span>East Hanover, New Jersey 07936-1080</span>
+          <span>·</span>
+          <span>Job code: XX-XXXXXXX</span>
+          <span>·</span>
+          <span>4/26</span>
         </div>
       </div>
       <div className="absolute -top-2.5 right-3 z-10">
@@ -267,7 +346,7 @@ function TextBlockSection({ section }: { section: Section }) {
       {section.headline && (
         <EditableText value={section.headline} className="text-lg font-semibold text-foreground mb-2" />
       )}
-      <EditableText value={section.content || 'Add your content here. This text block supports rich text editing.'} className="text-sm text-foreground leading-relaxed" />
+      <EditableText value={section.content || 'Add your content here.'} className="text-[13px] text-foreground leading-relaxed" />
     </div>
   );
 }
@@ -275,32 +354,115 @@ function TextBlockSection({ section }: { section: Section }) {
 function ImageTextSection({ section }: { section: Section }) {
   const [showUpload, setShowUpload] = useState(false);
   const imgLeft = section.imagePosition !== 'right';
+
+  const accentColor = section.brandColor || 'hsl(var(--secondary))';
+
   const imageBlock = (
     <div
-      className="w-full h-[220px] bg-secondary flex items-center justify-center rounded relative cursor-pointer"
+      className="w-full h-[260px] rounded-sm flex items-center justify-center relative cursor-pointer overflow-hidden"
+      style={{ background: `linear-gradient(160deg, ${accentColor}22, ${accentColor}11)` }}
       onMouseEnter={() => setShowUpload(true)}
       onMouseLeave={() => setShowUpload(false)}
     >
       {showUpload ? (
-        <div className="absolute inset-0 bg-card/90 flex flex-col items-center justify-center gap-2 rounded">
-          <button className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
-            <Upload size={14} strokeWidth={1.75} /> Upload image
+        <div className="absolute inset-0 bg-card/90 flex flex-col items-center justify-center gap-2">
+          <button className="h-8 px-3 text-[12px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
+            <Upload size={12} strokeWidth={1.75} /> Upload image
+          </button>
+          <button className="h-8 px-3 text-[12px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary flex items-center gap-2">
+            <FolderOpen size={12} strokeWidth={1.75} /> From library
           </button>
         </div>
       ) : (
-        <Image size={28} strokeWidth={1.75} className="text-placeholder" />
+        <div className="flex flex-col items-center gap-2">
+          <Image size={32} strokeWidth={1} className="text-muted-foreground/40" />
+          <span className="text-[11px] text-placeholder">Image placeholder</span>
+        </div>
       )}
     </div>
   );
   const textBlock = (
-    <div className="flex flex-col justify-center">
-      <EditableText value={section.headline || 'Section headline'} className="text-lg font-semibold text-foreground" />
-      <EditableText value={section.content || 'Describe this feature or section.'} className="text-sm text-muted-foreground mt-2 leading-relaxed" />
+    <div className="flex flex-col justify-center py-4">
+      <EditableText value={section.headline || 'Section headline'} className="text-[18px] font-semibold text-foreground leading-snug" />
+      <EditableText value={section.content || 'Describe this feature or section.'} className="text-[13px] text-muted-foreground mt-3 leading-relaxed" />
+      {section.ctaText && (
+        <div className="mt-4">
+          <span className="text-[13px] font-medium text-primary inline-flex items-center gap-1 cursor-pointer hover:underline">
+            {section.ctaText} <ChevronRight size={14} />
+          </span>
+        </div>
+      )}
     </div>
   );
   return (
-    <div className="grid grid-cols-2 gap-8 items-center">
+    <div className="grid grid-cols-2 gap-10 items-center">
       {imgLeft ? <>{imageBlock}{textBlock}</> : <>{textBlock}{imageBlock}</>}
+    </div>
+  );
+}
+
+function StatCalloutSection({ section }: { section: Section }) {
+  const stats = section.items || [
+    { icon: null, title: '80%', body: 'of patients achieved clear skin' },
+    { icon: null, title: '52 wks', body: 'sustained response duration' },
+    { icon: null, title: '5+ yrs', body: 'of real-world safety data' },
+  ];
+  return (
+    <div className="-mx-10 px-10 py-10" style={{ background: 'hsl(var(--secondary))' }}>
+      {section.headline && (
+        <EditableText value={section.headline} className="text-lg font-semibold text-foreground text-center mb-6" />
+      )}
+      <div className={`grid grid-cols-${stats.length > 4 ? 4 : stats.length} gap-8`}>
+        {stats.map((stat, i) => (
+          <div key={i} className="text-center">
+            <div className="text-[28px] font-semibold text-primary">{stat.title}</div>
+            <div className="text-[13px] text-muted-foreground mt-1">{stat.body}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CategoryGridSection({ section }: { section: Section }) {
+  const categories = section.categories || [
+    { title: 'Category 1', links: ['Link one', 'Link two', 'Link three'] },
+    { title: 'Category 2', links: ['Link one', 'Link two', 'Link three'] },
+    { title: 'Category 3', links: ['Link one', 'Link two', 'Link three'] },
+  ];
+  return (
+    <div>
+      {section.headline && (
+        <EditableText value={section.headline} className="text-lg font-semibold text-foreground mb-4" />
+      )}
+      <div className="grid grid-cols-3 gap-8">
+        {categories.map((cat: any, i: number) => (
+          <div key={i}>
+            <div className="text-[13px] font-semibold text-foreground uppercase tracking-wide mb-3">{cat.title}</div>
+            <div className="space-y-2">
+              {cat.links.map((link: string, j: number) => (
+                <div key={j} className="flex items-center gap-2 text-[13px] text-primary cursor-pointer hover:underline">
+                  <ChevronRight size={12} /> {link}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ReferencesSection({ section }: { section: Section }) {
+  const refs = section.references || ['Reference 1.', 'Reference 2.'];
+  return (
+    <div className="border-t border-border pt-4">
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-placeholder">References</span>
+      <ol className="mt-2 space-y-1 list-decimal list-inside">
+        {refs.map((ref: string, i: number) => (
+          <li key={i} className="text-[11px] text-muted-foreground leading-relaxed">{ref}</li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -337,6 +499,9 @@ function renderSection(section: Section, aiOn: boolean) {
     case 'footer': return <FooterSection />;
     case 'text_block': return <TextBlockSection section={section} />;
     case 'image_text': return <ImageTextSection section={section} />;
+    case 'stat_callout': return <StatCalloutSection section={section} />;
+    case 'category_grid': return <CategoryGridSection section={section} />;
+    case 'references': return <ReferencesSection section={section} />;
     case 'divider': return <DividerSection />;
     default: return <TextBlockSection section={section} />;
   }
@@ -355,6 +520,17 @@ function createSection(type: string): Section {
     case 'legal_isi': return { id, type, content: 'Important Safety Information: [Brand name] is a prescription medicine...' };
     case 'text_block': return { id, type, headline: 'Section heading', content: 'Add your content here.' };
     case 'image_text': return { id, type, headline: 'Feature headline', content: 'Describe this feature or section.', imagePosition: 'left' as const };
+    case 'stat_callout': return { id, type, headline: 'Key Results', items: [
+      { icon: null, title: '80%', body: 'of patients achieved primary endpoint' },
+      { icon: null, title: '52 wks', body: 'sustained response' },
+      { icon: null, title: '5+ yrs', body: 'safety data' },
+    ]};
+    case 'category_grid': return { id, type, headline: 'Explore Resources', categories: [
+      { title: 'Category 1', links: ['Link one', 'Link two'] },
+      { title: 'Category 2', links: ['Link one', 'Link two'] },
+      { title: 'Category 3', links: ['Link one', 'Link two'] },
+    ]};
+    case 'references': return { id, type, references: ['Author et al. Journal Name. Year;Vol(Issue):Pages.'] };
     case 'divider': return { id, type };
     default: return { id, type };
   }
@@ -472,17 +648,17 @@ export default function Editor() {
       <TopNav />
       <div className="flex-1 flex justify-center py-8">
         {isSidebarLayout ? (
-          <div className="w-full max-w-[1060px] bg-card border border-border flex">
-            <div className="w-[200px] shrink-0 border-r border-border p-4 bg-secondary/30">
+          <div className="w-full max-w-[1200px] bg-card border border-border flex rounded overflow-hidden">
+            <div className="w-[220px] shrink-0 border-r border-border p-5 bg-secondary/30">
               <div className="text-[11px] font-medium uppercase tracking-wider text-placeholder mb-3">Navigation</div>
               <SidebarNav />
             </div>
-            <div className="flex-1 px-10 py-8">
+            <div className="flex-1 px-10 py-8 overflow-hidden">
               {sectionList}
             </div>
           </div>
         ) : (
-          <div className="w-full max-w-[880px] bg-card border-x border-border px-10 py-8">
+          <div className="w-full max-w-[1100px] bg-card border border-border rounded px-10 py-8 overflow-hidden">
             {sectionList}
           </div>
         )}
