@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useProject, Section } from '@/context/ProjectContext';
 import TopNav from '@/components/TopNav';
 import {
