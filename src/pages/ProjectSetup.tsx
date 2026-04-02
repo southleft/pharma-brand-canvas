@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useProject } from '@/context/ProjectContext';
 
 const recentProjects = [
-  { name: 'Entresto HCP Portal Refresh', type: 'HCP Resource Page', date: 'Mar 18, 2026' },
-  { name: 'Kesimpta Patient Landing Page', type: 'Campaign Landing Page', date: 'Mar 5, 2026' },
-  { name: 'Pluvicto Conference Microsite', type: 'Marketing Homepage', date: 'Feb 22, 2026' },
+  { name: 'Entresto HCP Portal Refresh', type: 'HCP Resource Page', date: 'Mar 18, 2026', brand: 'Entresto', pageType: 'HCP Resource Page' },
+  { name: 'Kesimpta Patient Landing Page', type: 'Campaign Landing Page', date: 'Mar 5, 2026', brand: 'Kesimpta', pageType: 'Campaign Landing Page' },
+  { name: 'Pluvicto Conference Microsite', type: 'Marketing Homepage', date: 'Feb 22, 2026', brand: 'Pluvicto', pageType: 'Marketing Homepage' },
 ];
 
 export default function ProjectSetup() {
