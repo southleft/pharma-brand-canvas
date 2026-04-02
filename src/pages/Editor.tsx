@@ -659,7 +659,7 @@ export default function Editor() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <TopNav />
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden pb-[52px]">
         <div className={`flex-1 flex justify-center py-8 overflow-y-auto transition-opacity ${reviewOpen ? 'opacity-60' : ''}`}>
           {isSidebarLayout ? (
             <div className="w-full max-w-[1200px] bg-card border border-border flex rounded overflow-hidden">

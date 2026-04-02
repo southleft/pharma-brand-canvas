@@ -40,43 +40,14 @@ export default function TopNav() {
         )}
       </div>
 
-      <div className="flex items-center gap-2">
-        {isExport ? (
-          <button
-            className="h-9 px-4 text-[13px] font-medium text-muted-foreground hover:underline"
-            onClick={() => navigate('/')}
-          >
-            New project
-          </button>
-        ) : (
-          <>
-            {location.pathname === '/editor' && (
-              <div className="flex items-center gap-2 mr-3">
-                <Sparkles size={16} strokeWidth={1.75} className="text-muted-foreground" />
-                <span className="text-[13px] font-medium text-muted-foreground">AI Assist</span>
-                <button
-                  className={`w-8 h-[18px] rounded-full relative transition-colors ${project.aiAssist ? 'bg-primary' : 'bg-border'}`}
-                  onClick={() => setProject(p => ({ ...p, aiAssist: !p.aiAssist }))}
-                >
-                  <span className={`absolute top-[2px] w-[14px] h-[14px] rounded-full bg-card transition-transform ${project.aiAssist ? 'left-[16px]' : 'left-[2px]'}`} />
-                </button>
-              </div>
-            )}
-            <button
-              className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary"
-              onClick={() => setReviewOpen(o => !o)}
-            >
-              Review
-            </button>
-            <button
-              className="h-9 px-4 text-[13px] font-medium text-primary-foreground bg-primary rounded hover:opacity-90"
-              onClick={() => navigate('/export')}
-            >
-              Submit
-            </button>
-          </>
-        )}
-      </div>
+      {isExport && (
+        <button
+          className="h-9 px-4 text-[13px] font-medium text-muted-foreground hover:underline"
+          onClick={() => navigate('/')}
+        >
+          New project
+        </button>
+      )}
     </div>
   );
 }
