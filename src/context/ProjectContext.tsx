@@ -19,6 +19,7 @@ export interface Section {
   items?: { icon: null; title: string; body: string }[];
   content?: string;
   locked?: boolean;
+  imagePosition?: 'left' | 'right';
 }
 
 const defaultSections: Section[] = [
