@@ -210,6 +210,8 @@ interface ProjectContextType {
   setProject: React.Dispatch<React.SetStateAction<ProjectData>>;
   sections: Section[];
   setSections: React.Dispatch<React.SetStateAction<Section[]>>;
+  reviewOpen: boolean;
+  setReviewOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ProjectContext = createContext<ProjectContextType | null>(null);
