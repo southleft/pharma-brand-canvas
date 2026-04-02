@@ -558,7 +558,7 @@ function SortableSection({ section, index, total, aiOn, onMove, onDuplicate, onD
         {!section.locked && (
           <>
             <div
-              className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder cursor-grab active:cursor-grabbing"
+              className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder cursor-grab active:cursor-grabbing z-20"
               {...attributes}
               {...listeners}
             >
