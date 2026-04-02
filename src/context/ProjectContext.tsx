@@ -210,6 +210,8 @@ interface ProjectContextType {
   setProject: React.Dispatch<React.SetStateAction<ProjectData>>;
   sections: Section[];
   setSections: React.Dispatch<React.SetStateAction<Section[]>>;
+  reviewOpen: boolean;
+  setReviewOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ProjectContext = createContext<ProjectContextType | null>(null);
@@ -225,9 +227,10 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     aiAssist: false,
   });
   const [sections, setSections] = useState<Section[]>(defaultSections);
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   return (
-    <ProjectContext.Provider value={{ project, setProject, sections, setSections }}>
+    <ProjectContext.Provider value={{ project, setProject, sections, setSections, reviewOpen, setReviewOpen }}>
       {children}
     </ProjectContext.Provider>
   );

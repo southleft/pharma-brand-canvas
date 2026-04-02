@@ -4,7 +4,7 @@ import { useProject } from '@/context/ProjectContext';
 import { useState } from 'react';
 
 export default function TopNav() {
-  const { project, setProject } = useProject();
+  const { project, setProject, setReviewOpen } = useProject();
   const navigate = useNavigate();
   const location = useLocation();
   const isExport = location.pathname === '/export';
@@ -64,7 +64,7 @@ export default function TopNav() {
             )}
             <button
               className="h-9 px-4 text-[13px] font-medium text-foreground border border-border-subtle rounded bg-transparent hover:bg-secondary"
-              onClick={() => navigate('/review')}
+              onClick={() => setReviewOpen(o => !o)}
             >
               Review
             </button>
