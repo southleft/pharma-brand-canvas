@@ -360,7 +360,50 @@ function createSection(type: string): Section {
   }
 }
 
-export default function Editor() {
+function SortableSection({ section, index, total, aiOn, onMove, onDuplicate, onDelete, onInsert }: {
+  section: Section; index: number; total: number; aiOn: boolean;
+  onMove: (dir: -1 | 1) => void; onDuplicate: () => void; onDelete: () => void; onInsert: (type: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: section.id,
+    disabled: !!section.locked,
+  });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
+        {!section.locked && (
+          <>
+            <div
+              className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder cursor-grab active:cursor-grabbing"
+              {...attributes}
+              {...listeners}
+            >
+              <GripVertical size={14} strokeWidth={1.75} />
+            </div>
+            <SectionToolbar
+              onMove={onMove}
+              onDuplicate={onDuplicate}
+              onDelete={onDelete}
+            />
+          </>
+        )}
+        {renderSection(section, aiOn)}
+      </div>
+      {index < total - 1 && (
+        <SectionInserter onInsert={onInsert} />
+      )}
+    </div>
+  );
+}
+
+
   const { project, sections, setSections } = useProject();
 
   const sensors = useSensors(
