@@ -122,23 +122,33 @@ function EditableText({ value, className, tag, aiHint, aiOn }: { value: string; 
   );
 }
 
+function ManagedTag() {
+  return (
+    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-placeholder bg-card border border-border rounded px-2 py-0.5 shadow-sm">
+      <Lock size={10} strokeWidth={1.75} />
+      Managed globally
+    </span>
+  );
+}
+
 function HeaderSection() {
   return (
-    <div className="relative bg-secondary/50 p-4 rounded">
-      <div className="absolute top-2 right-2 flex items-center gap-1 text-placeholder">
-        <Lock size={12} strokeWidth={1.75} />
-        <span className="text-xs">Managed globally</span>
+    <div className="relative opacity-60 pointer-events-none">
+      <div className="bg-secondary/40 border border-dashed border-border p-4 rounded">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-5 bg-border rounded" />
+            <span className="text-[13px] text-placeholder">Brand Logo</span>
+          </div>
+          <div className="flex items-center gap-4">
+            {['Home', 'About', 'Resources', 'Contact'].map(l => (
+              <span key={l} className="text-[13px] text-placeholder">{l}</span>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-5 bg-border rounded" />
-          <span className="text-[13px] text-placeholder">Brand Logo</span>
-        </div>
-        <div className="flex items-center gap-4">
-          {['Home', 'About', 'Resources', 'Contact'].map(l => (
-            <span key={l} className="text-[13px] text-muted-foreground">{l}</span>
-          ))}
-        </div>
+      <div className="absolute -top-2.5 right-3 z-10">
+        <ManagedTag />
       </div>
     </div>
   );
