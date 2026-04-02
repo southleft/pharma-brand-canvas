@@ -16,7 +16,7 @@ export default function TopNav() {
         Brand Canvas
       </span>
 
-      <div className="flex-1 flex justify-center">
+      <div className="absolute left-1/2 -translate-x-1/2">
         {!isExport && (
           <div className="flex items-center gap-1.5 group cursor-pointer" onClick={() => setEditing(true)}>
             {editing ? (
