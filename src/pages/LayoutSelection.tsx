@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useProject } from '@/context/ProjectContext';
+import { useProject, getSectionsForLayout } from '@/context/ProjectContext';
 import TopNav from '@/components/TopNav';
 
 const layouts = [
