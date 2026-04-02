@@ -35,7 +35,7 @@ const defaultSections: Section[] = [
     { icon: null, title: 'Feature title', body: 'Brief description of this feature or benefit for the user.' },
   ]},
   { id: 'cta', type: 'cta_banner', headline: 'Ready to get started?', ctaText: 'Get Started' },
-  { id: 'isi', type: 'legal_isi', content: 'Important Safety Information: Cosentyx is a prescription medicine used to treat moderate-to-severe plaque psoriasis in adults who may benefit from taking injections or pills (systemic therapy) or phototherapy (treatment using ultraviolet or UV light).\n\nDo not use Cosentyx if you are allergic to secukinumab or any of the ingredients in Cosentyx. See the end of the Medication Guide for a complete list of ingredients.\n\nBefore using Cosentyx, tell your healthcare provider about all of your medical conditions, including if you have any of the conditions or symptoms listed above, have Crohn\'s disease, have had a recent vaccination or are scheduled to receive a vaccination, or are pregnant or plan to become pregnant.' },
+  { id: 'isi', type: 'legal_isi', content: 'Important Safety Information: [Brand] is a prescription medicine used to treat [indication]. Do not use [Brand] if you are allergic to [active ingredient] or any of the ingredients in [Brand].\n\nWARNINGS AND PRECAUTIONS\n[Brand] may increase the risk of infections. In clinical trials, a higher rate of infections was observed in [Brand]-treated subjects compared to placebo-treated subjects. Upper respiratory tract infections, urinary tract infections, and bronchitis were reported more frequently. Monitor patients for signs and symptoms of infection during and after treatment.\n\nBefore using [Brand], tell your healthcare provider about all of your medical conditions, including if you have an active infection, have a history of recurring infections, have diabetes, have a chronic lung disease, have had a recent or scheduled vaccination, are pregnant or plan to become pregnant, or are breastfeeding.\n\nMOST COMMON ADVERSE REACTIONS\nThe most common adverse reactions (incidence ≥5%) include nasopharyngitis, upper respiratory tract infection, injection site reactions, headache, nausea, and diarrhea.\n\nPlease see full Prescribing Information, including Medication Guide.' },
   { id: 'footer', type: 'footer', locked: true },
 ];
 
@@ -47,7 +47,7 @@ export function getSectionsForLayout(layoutId: string): Section[] {
     case 'sidebar_nav':
       return [
         { id: 'header', type: 'header', locked: true },
-        { id: 'sidebar_hero', type: 'text_block', headline: 'Welcome', content: 'Use the sidebar to navigate between resource topics. This layout is ideal for HCP portals and multi-page resource hubs.' },
+        { id: 'sidebar_hero', type: 'text_block', headline: 'HCP Resource Center', content: 'Welcome to the healthcare professional portal. Access dosing guidelines, clinical evidence, patient support resources, and safety information.' },
         { id: 'sidebar_content_1', type: 'text_block', headline: 'Dosing & Administration', content: 'Recommended dosing information and administration guidelines for healthcare professionals.' },
         { id: 'sidebar_content_2', type: 'feature_grid', items: [
           { icon: null, title: 'Clinical Data', body: 'Access pivotal trial results and real-world evidence summaries.' },
@@ -62,9 +62,8 @@ export function getSectionsForLayout(layoutId: string): Section[] {
       return [
         { id: 'header', type: 'header', locked: true },
         { id: 'tc_hero', type: 'hero', headline: 'A new approach to treatment', subheadline: 'Explore how this therapy is changing outcomes for patients with moderate-to-severe conditions.', ctaText: 'See the Data' },
-        { id: 'tc_img_text_1', type: 'image_text', headline: 'Proven efficacy in clinical trials', content: 'In pivotal Phase III studies, patients achieved significant skin clearance at Week 16, with sustained results through Week 52.', imagePosition: 'left' },
-        { id: 'tc_img_text_2', type: 'image_text', headline: 'A well-characterized safety profile', content: 'With over 5 years of real-world data, the safety profile is well understood. Common adverse reactions include nasopharyngitis and upper respiratory tract infection.', imagePosition: 'right' },
-        { id: 'tc_img_text_3', type: 'image_text', headline: 'Comprehensive patient support', content: 'From copay assistance to injection training, the patient support program helps ensure continuity of care and treatment adherence.', imagePosition: 'left' },
+        { id: 'tc_img_text_1', type: 'image_text', headline: 'Proven efficacy in clinical trials', content: 'In pivotal Phase III studies, patients achieved significant improvement at Week 16, with sustained results through Week 52.', imagePosition: 'left' },
+        { id: 'tc_img_text_2', type: 'image_text', headline: 'A well-characterized safety profile', content: 'With over 5 years of real-world data, the safety profile is well understood across multiple indications.', imagePosition: 'right' },
         { id: 'tc_cta', type: 'cta_banner', headline: 'Ready to prescribe?', ctaText: 'Access Prescribing Info' },
         { id: 'tc_isi', type: 'legal_isi', content: 'Important Safety Information: This is a prescription medicine. Do not use if you are allergic to the active ingredient or any of its components. Tell your healthcare provider about all medical conditions before starting treatment.' },
         { id: 'footer', type: 'footer', locked: true },
@@ -74,7 +73,7 @@ export function getSectionsForLayout(layoutId: string): Section[] {
       return [
         { id: 'header', type: 'header', locked: true },
         { id: 'ml_hero', type: 'hero', headline: 'One message. Maximum impact.', subheadline: 'A focused landing page designed for campaign-specific messaging and a single call to action.', ctaText: 'Learn More' },
-        { id: 'ml_text', type: 'text_block', headline: 'Why this matters', content: 'For patients living with chronic conditions, access to clear and trustworthy information can make all the difference. This page delivers a single, focused narrative to drive awareness and action.' },
+        { id: 'ml_text', type: 'text_block', headline: 'Why this matters', content: 'For patients living with chronic conditions, access to clear and trustworthy information can make all the difference.' },
         { id: 'ml_cta', type: 'cta_banner', headline: 'Take the next step', ctaText: 'Get Started' },
         { id: 'footer', type: 'footer', locked: true },
       ];
