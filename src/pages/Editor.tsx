@@ -384,34 +384,54 @@ export default function Editor() {
     setSections(copy);
   };
 
+  const isSidebarLayout = project.layout === 'sidebar_nav';
+
+  const sectionList = (
+    <>
+      {sections.map((section, i) => (
+        <div key={section.id}>
+          <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
+            {!section.locked && (
+              <>
+                <div className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder">
+                  <GripVertical size={14} strokeWidth={1.75} />
+                </div>
+                <SectionToolbar
+                  onMove={dir => moveSection(i, dir)}
+                  onDuplicate={() => duplicateSection(i)}
+                  onDelete={() => deleteSection(i)}
+                />
+              </>
+            )}
+            {renderSection(section, project.aiAssist)}
+          </div>
+          {i < sections.length - 1 && (
+            <SectionInserter onInsert={type => insertSection(i, type)} />
+          )}
+        </div>
+      ))}
+    </>
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <TopNav />
       <div className="flex-1 flex justify-center py-8">
-        <div className="w-full max-w-[880px] bg-card border-x border-border px-10 py-8">
-          {sections.map((section, i) => (
-            <div key={section.id}>
-              <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
-                {!section.locked && (
-                  <>
-                    <div className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder">
-                      <GripVertical size={14} strokeWidth={1.75} />
-                    </div>
-                    <SectionToolbar
-                      onMove={dir => moveSection(i, dir)}
-                      onDuplicate={() => duplicateSection(i)}
-                      onDelete={() => deleteSection(i)}
-                    />
-                  </>
-                )}
-                {renderSection(section, project.aiAssist)}
-              </div>
-              {i < sections.length - 1 && (
-                <SectionInserter onInsert={type => insertSection(i, type)} />
-              )}
+        {isSidebarLayout ? (
+          <div className="w-full max-w-[1060px] bg-card border border-border flex">
+            <div className="w-[200px] shrink-0 border-r border-border p-4 bg-secondary/30">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-placeholder mb-3">Navigation</div>
+              <SidebarNav />
             </div>
-          ))}
-        </div>
+            <div className="flex-1 px-10 py-8">
+              {sectionList}
+            </div>
+          </div>
+        ) : (
+          <div className="w-full max-w-[880px] bg-card border-x border-border px-10 py-8">
+            {sectionList}
+          </div>
+        )}
       </div>
     </div>
   );
