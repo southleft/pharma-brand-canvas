@@ -404,6 +404,7 @@ function SortableSection({ section, index, total, aiOn, onMove, onDuplicate, onD
 }
 
 
+export default function Editor() {
   const { project, sections, setSections } = useProject();
 
   const sensors = useSensors(
