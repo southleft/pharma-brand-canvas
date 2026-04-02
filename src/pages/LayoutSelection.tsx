@@ -85,6 +85,7 @@ export default function LayoutSelection() {
           disabled={!selected}
           onClick={() => {
             setProject(p => ({ ...p, layout: selected }));
+            setSections(getSectionsForLayout(selected!));
             navigate('/editor');
           }}
         >
