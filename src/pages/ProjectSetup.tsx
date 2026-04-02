@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useProject, recentProjectTemplates } from '@/context/ProjectContext';
 
 export default function ProjectSetup() {
-  const { setProject } = useProject();
+  const { setProject, setSections } = useProject();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [pageType, setPageType] = useState('');
