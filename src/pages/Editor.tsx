@@ -350,7 +350,8 @@ function createSection(type: string): Section {
     ]};
     case 'cta_banner': return { id, type, headline: 'Ready to get started?', ctaText: 'Get Started' };
     case 'legal_isi': return { id, type, content: 'Important Safety Information: [Brand name] is a prescription medicine...' };
-    case 'text_block': return { id, type };
+    case 'text_block': return { id, type, headline: 'Section heading', content: 'Add your content here.' };
+    case 'image_text': return { id, type, headline: 'Feature headline', content: 'Describe this feature or section.', imagePosition: 'left' as const };
     case 'divider': return { id, type };
     default: return { id, type };
   }
