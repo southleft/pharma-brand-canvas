@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useProject } from '@/context/ProjectContext';
 
 const recentProjects = [
-  { name: 'Entresto HCP Portal Refresh', type: 'HCP Resource Page', date: 'Mar 18, 2026' },
-  { name: 'Kesimpta Patient Landing Page', type: 'Campaign Landing Page', date: 'Mar 5, 2026' },
-  { name: 'Pluvicto Conference Microsite', type: 'Marketing Homepage', date: 'Feb 22, 2026' },
+  { name: 'Entresto HCP Portal Refresh', type: 'HCP Resource Page', date: 'Mar 18, 2026', brand: 'Entresto', pageType: 'HCP Resource Page' },
+  { name: 'Kesimpta Patient Landing Page', type: 'Campaign Landing Page', date: 'Mar 5, 2026', brand: 'Kesimpta', pageType: 'Campaign Landing Page' },
+  { name: 'Pluvicto Conference Microsite', type: 'Marketing Homepage', date: 'Feb 22, 2026', brand: 'Pluvicto', pageType: 'Marketing Homepage' },
 ];
 
 export default function ProjectSetup() {
@@ -94,7 +94,21 @@ export default function ProjectSetup() {
         <span className="section-label">Recent projects</span>
         <div className="mt-3">
           {recentProjects.map((p, i) => (
-            <div key={i} className="flex items-center py-2.5 border-b border-border cursor-pointer hover:bg-secondary/50">
+            <div
+              key={i}
+              className="flex items-center py-2.5 border-b border-border cursor-pointer hover:bg-secondary/50"
+              onClick={() => {
+                setProject(prev => ({
+                  ...prev,
+                  name: p.name,
+                  pageType: p.pageType,
+                  brand: p.brand,
+                  brief: '',
+                  layout: 'standard_marketing',
+                }));
+                navigate('/select-layout');
+              }}
+            >
               <span className="text-sm font-medium text-foreground">{p.name}</span>
               <span className="text-sm text-muted-foreground mx-2">·</span>
               <span className="text-sm text-muted-foreground">{p.type}</span>
