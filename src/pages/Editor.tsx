@@ -332,9 +332,10 @@ function renderSection(section: Section, aiOn: boolean) {
     case 'cta_banner': return <CtaBannerSection section={section} aiOn={aiOn} />;
     case 'legal_isi': return <LegalIsiSection section={section} />;
     case 'footer': return <FooterSection />;
-    case 'text_block': return <TextBlockSection />;
+    case 'text_block': return <TextBlockSection section={section} />;
+    case 'image_text': return <ImageTextSection section={section} />;
     case 'divider': return <DividerSection />;
-    default: return <TextBlockSection />;
+    default: return <TextBlockSection section={section} />;
   }
 }
 
