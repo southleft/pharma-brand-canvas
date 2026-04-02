@@ -7,6 +7,9 @@ import {
   ListOrdered, Minus, AlertTriangle, GripVertical, Bold, Italic, Link, RemoveFormatting, Upload, FolderOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 const aiSuggestions: Record<string, string> = {
   hero_headline: 'Discover a new standard of care in moderate-to-severe plaque psoriasis.',
@@ -357,8 +360,64 @@ function createSection(type: string): Section {
   }
 }
 
-export default function Editor() {
+function SortableSection({ section, index, total, aiOn, onMove, onDuplicate, onDelete, onInsert }: {
+  section: Section; index: number; total: number; aiOn: boolean;
+  onMove: (dir: -1 | 1) => void; onDuplicate: () => void; onDelete: () => void; onInsert: (type: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: section.id,
+    disabled: !!section.locked,
+  });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
+        {!section.locked && (
+          <>
+            <div
+              className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder cursor-grab active:cursor-grabbing"
+              {...attributes}
+              {...listeners}
+            >
+              <GripVertical size={14} strokeWidth={1.75} />
+            </div>
+            <SectionToolbar
+              onMove={onMove}
+              onDuplicate={onDuplicate}
+              onDelete={onDelete}
+            />
+          </>
+        )}
+        {renderSection(section, aiOn)}
+      </div>
+      {index < total - 1 && (
+        <SectionInserter onInsert={onInsert} />
+      )}
+    </div>
+  );
+}
+
+
   const { project, sections, setSections } = useProject();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = sections.findIndex(s => s.id === active.id);
+    const newIndex = sections.findIndex(s => s.id === over.id);
+    if (sections[oldIndex]?.locked || sections[newIndex]?.locked) return;
+    setSections(arrayMove(sections, oldIndex, newIndex));
+  };
 
   const moveSection = (index: number, dir: -1 | 1) => {
     const newIdx = index + dir;
@@ -388,30 +447,23 @@ export default function Editor() {
   const isSidebarLayout = project.layout === 'sidebar_nav';
 
   const sectionList = (
-    <>
-      {sections.map((section, i) => (
-        <div key={section.id}>
-          <div className={`relative group ${section.locked ? '' : 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-primary'} rounded p-1`}>
-            {!section.locked && (
-              <>
-                <div className="absolute left-0 top-1/2 -translate-x-3 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-placeholder">
-                  <GripVertical size={14} strokeWidth={1.75} />
-                </div>
-                <SectionToolbar
-                  onMove={dir => moveSection(i, dir)}
-                  onDuplicate={() => duplicateSection(i)}
-                  onDelete={() => deleteSection(i)}
-                />
-              </>
-            )}
-            {renderSection(section, project.aiAssist)}
-          </div>
-          {i < sections.length - 1 && (
-            <SectionInserter onInsert={type => insertSection(i, type)} />
-          )}
-        </div>
-      ))}
-    </>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={sections.map(s => s.id)} strategy={verticalListSortingStrategy}>
+        {sections.map((section, i) => (
+          <SortableSection
+            key={section.id}
+            section={section}
+            index={i}
+            total={sections.length}
+            aiOn={project.aiAssist}
+            onMove={dir => moveSection(i, dir)}
+            onDuplicate={() => duplicateSection(i)}
+            onDelete={() => deleteSection(i)}
+            onInsert={type => insertSection(i, type)}
+          />
+        ))}
+      </SortableContext>
+    </DndContext>
   );
 
   return (
