@@ -316,7 +316,7 @@ function FooterSection() {
         <div className="flex items-center justify-between text-[13px] text-placeholder">
           <div className="flex items-center gap-3">
             <div className="w-20 h-6 bg-border rounded" />
-            <span>© 2026 Novartis Pharmaceuticals Corp.</span>
+            <span>© 2026 Pharma Corp.</span>
           </div>
           <div className="flex gap-4">
             {['Privacy Policy', 'Terms of Use', 'Accessibility', 'Contact Us'].map(l => (
@@ -325,9 +325,9 @@ function FooterSection() {
           </div>
         </div>
         <div className="flex items-center gap-4 mt-3 text-[11px] text-placeholder/70">
-          <span>Novartis Pharmaceuticals Corporation</span>
+          <span>Pharma Corporation</span>
           <span>·</span>
-          <span>East Hanover, New Jersey 07936-1080</span>
+          <span>City, State 00000-0000</span>
           <span>·</span>
           <span>Job code: XX-XXXXXXX</span>
           <span>·</span>
